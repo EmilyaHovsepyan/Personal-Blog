@@ -1,0 +1,99 @@
+<html>
+
+    <head>
+        <style>
+        body {
+                display: flex;
+                justify-content: center;   /* horizontal center */
+                align-items: center;       /* vertical center */
+                height: 100vh;
+                margin: 0;
+        }
+
+        #container {
+            background-color: palevioletred;
+            width: 80vw;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #hugger {
+            /* background-color: brown; */
+            width: 80%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #button {
+            width: 50px;
+        }
+        #container4inp {
+            min-height: 300px;
+            resize: vertical;        /* Allows user to resize vertically */
+            font-family: inherit;    /* Keeps font consistent with other inputs */
+            padding: 8px;            /* Adds some spacing from the edges */
+            text-align: left;        /* Ensures text is left-aligned */
+            vertical-align: top;   
+
+        }
+</style>
+    </head>
+    <body>
+        <div id="container">
+            <div id="hugger">
+                <p>New Article</p>
+
+                <input type="titleinput" id="container2inp" placeholder="Article Title">
+                <input type="dateinput" id="container3inp" placeholder="Publishing Date" disabled>
+                <textarea id="container4inp" placeholder="Content"></textarea>
+
+                <button type="submit" id="button" onclick="newdata()">Create</button>
+            </div>
+            
+        </div>
+
+        <script>
+
+            const data = JSON.parse("{{date|escapejs}}")
+
+            const titleinp = document.getElementById('container2inp')
+            const dateeinp = document.getElementById('container3inp')
+            const contentinp = document.getElementById('container4inp')
+
+            dateeinp.value = data
+    
+
+            async function newdata(){
+
+                let title = titleinp.value
+                let date = dateeinp.value
+                let content = contentinp.value
+                
+                if (title != '' && content != ''){
+
+                    let response = await fetch('/ajax/new/', {
+                        method: 'POST',
+                        headers:{
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{csrf_token}}'
+                        },
+                        body: JSON.stringify({title:title, date:date, content:content})
+                    })
+                
+                    console.log(response)
+                    let dat = await response.json()
+           
+                    if (response.ok){
+                        window.location.href = '/superuser/'
+                        console.log('www')
+                    }
+
+                }
+            }
+        </script>
+    </body>
+     
+</html>
